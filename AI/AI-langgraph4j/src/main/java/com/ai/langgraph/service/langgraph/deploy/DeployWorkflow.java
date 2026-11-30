@@ -192,8 +192,9 @@ public class DeployWorkflow {
 
         Map<String, Object> input = new HashMap<>();
         input.put("state", initial);
+        GraphArgs graphArgs = new GraphArgs(input);
 
-        Optional<AgentState> result = graph.invoke(input, cfg);
+        Optional<AgentState> result = graph.invoke(graphArgs, cfg);
         return result.map(as -> as.<DeployState>value("state").orElse(initial))
                 .orElse(initial);
     }

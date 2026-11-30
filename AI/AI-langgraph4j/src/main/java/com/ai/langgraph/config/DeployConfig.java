@@ -26,12 +26,12 @@ public record DeployConfig(
 ) {
     public static DeployConfig fromEnv() {
         return new DeployConfig(
-                env("DEPLOY_SERVER_HOST", "127.0.0.1"),
+                env("DEPLOY_SERVER_HOST", "localhost"),
                 Integer.parseInt(env("DEPLOY_SERVER_PORT", "22")),
-                env("DEPLOY_SERVER_USER", "root"),
-                env("DEPLOY_SERVER_PASSWORD", ""),
+                env("DEPLOY_SERVER_USER", "debian"),
+                env("DEPLOY_SERVER_PASSWORD", "debian"),
                 env("DEPLOY_SERVER_KEY", ""),
-                env("DEPLOY_REMOTE_DIR", "/opt/apps"),
+                env("DEPLOY_REMOTE_DIR", "/home/debian/data/java"),
                 env("DEPLOY_DB_TYPE", "mysql"),
                 env("DEPLOY_DB_URL", ""),
                 env("DEPLOY_DB_USER", ""),

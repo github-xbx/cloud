@@ -51,12 +51,22 @@ public class ProjectBuilder {
         return new BuildResult(buildLog, artifact);
     }
 
+
+    public static void main(String[] args) throws Exception {
+        ProjectBuilder projectBuilder = new ProjectBuilder();
+        BuildResult build = projectBuilder.build(new File("E:\\code\\cloud\\AI\\AI-langgraph4j"), "java", "direct");
+        System.out.println(build);
+    }
+
+
     private String buildJava(File dir) throws Exception {
         log.info("开始构建 Java 项目: {}", dir);
         CommandRunner.Result r;
         // 优先 Maven，回退 Gradle
         if (new File(dir, "pom.xml").exists()) {
-            r = CommandRunner.run(dir, "mvn clean package -DskipTests", 30);
+            // 自动探测合适的 JDK（Spring Boot 3.x 需要 JDK 17+），注入 JAVA_HOME
+            //java.util.Map<String, String> env = resolveJavaHome();
+            r = CommandRunner.run(dir, resolveMavenCommand(dir) + " clean package -DskipTests", 30);
         } else if (new File(dir, "build.gradle").exists() || new File(dir, "build.gradle.kts").exists()) {
             r = CommandRunner.run(dir, "gradle clean build -x test", 30);
         } else {
@@ -67,6 +77,24 @@ public class ProjectBuilder {
         }
         return r.output();
     }
+
+    /**
+     * 解析 Maven 命令：优先使用项目自带的 Maven Wrapper（mvnw），
+     * 不存在时回退到系统 PATH 中的 mvn。
+     */
+    private String resolveMavenCommand(File dir) {
+        boolean windows = System.getProperty("os.name").toLowerCase().contains("win");
+        String wrapper = windows ? "mvnw.cmd" : "mvnw";
+        if (new File(dir, wrapper).exists()) {
+            log.info("检测到 Maven Wrapper，使用 {}", wrapper);
+            // Windows 下用 call 确保批处理执行完后正确返回
+            return windows ? "call mvnw.cmd" : "./mvnw";
+        }
+        log.info("未检测到 Maven Wrapper，回退到系统 mvn");
+        return "mvn";
+    }
+
+
 
     private String buildNode(File dir, String flavor) throws Exception {
         log.info("开始构建 {} 项目: {}", flavor, dir);

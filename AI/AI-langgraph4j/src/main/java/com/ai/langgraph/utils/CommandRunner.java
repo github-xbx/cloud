@@ -19,7 +19,7 @@ public final class CommandRunner {
 
     private CommandRunner() {}
 
-    /** 在指定工作目录执行命令。 */
+    /** 在指定工作目录执行命令，可附加环境变量。 */
     public static Result run(File workDir, List<String> command, long timeoutMinutes) throws Exception {
         ProcessBuilder pb = new ProcessBuilder(command);
         if (workDir != null && workDir.exists()) {
@@ -44,11 +44,11 @@ public final class CommandRunner {
         return new Result(proc.exitValue(), out.toString());
     }
 
-    /** 便捷方法：字符串命令。 */
+    /** 便捷方法：字符串命令，可附加环境变量。 */
     public static Result run(File workDir, String command, long timeoutMinutes) throws Exception {
         List<String> parts = new ArrayList<>();
         if (isWindows()) {
-            parts.add("cmd");
+            parts.add("cmd.exe");
             parts.add("/c");
         } else {
             parts.add("/bin/sh");

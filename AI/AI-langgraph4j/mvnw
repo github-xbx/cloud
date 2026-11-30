@@ -1,0 +1,183 @@
+#!/bin/sh
+# ----------------------------------------------------------------------------
+# Licensed to the Apache Software Foundation (ASF) under one
+# or more contributor license agreements.  See the NOTICE file
+# distributed with this work for additional information
+# regarding copyright ownership.  The ASF licenses this file
+# to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance
+# with the License.  You may obtain a copy of the License at
+#
+#    https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing,
+# software distributed under the License is distributed on an
+# "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+# KIND, either express or implied.  See the License for the
+# specific language governing permissions and limitations
+# under the License.
+# ----------------------------------------------------------------------------
+
+# ----------------------------------------------------------------------------
+# Apache Maven Wrapper startup batch script, version 3.3.2
+# ----------------------------------------------------------------------------
+
+set -euf
+[ "${MVNW_VERBOSE-}" != DEBUG ] || set -x
+
+# OS specific support.
+native_path() { printf %s\\n "$1"; }
+case "$(uname)" in
+CYGWIN* | MINGW*)
+  [ -z "${JAVA_HOME-}" ] || JAVA_HOME="$(cygpath --unix "$JAVA_HOME")"
+  native_path() { cygpath --path --windows "$1"; }
+  ;;
+esac
+
+# set JAVACMD and JAVACCMD
+set_java_home() {
+  # For Cygwin and MinGW, ensure paths are in Unix format before anything is touched
+  if [ -n "${JAVA_HOME-}" ]; then
+    if [ -x "$JAVA_HOME/jre/sh/java" ]; then
+      # IBM's JDK on AIX uses strange locations for the executables
+      JAVACMD="$JAVA_HOME/jre/sh/java"
+      JAVACCMD="$JAVA_HOME/jre/sh/javac"
+    else
+      JAVACMD="$JAVA_HOME/bin/java"
+      JAVACCMD="$JAVA_HOME/bin/javac"
+
+      if [ ! -x "$JAVACMD" ] || [ ! -x "$JAVACCMD" ]; then
+        echo "The JAVA_HOME environment variable is not defined correctly, so Maven cannot be started." >&2
+        echo "JAVA_HOME is set to \"$JAVA_HOME\", but \"\$JAVA_HOME/bin/java\" or \"\$JAVA_HOME/bin/javac\" does not exist." >&2
+        exit 1
+      fi
+    fi
+  else
+    JAVACMD="$(
+      'set' +e
+      'unset' -f command 2>/dev/null
+      'command' -v java
+    )" || :
+    JAVACCMD="$(
+      'set' +e
+      'unset' -f command 2>/dev/null
+      'command' -v javac
+    )" || :
+
+    if [ ! -x "${JAVACMD-}" ] || [ ! -x "${JAVACCMD-}" ]; then
+      echo "The java/javac command does not exist in PATH nor is JAVA_HOME set, so Maven cannot be started." >&2
+      exit 1
+    fi
+  fi
+}
+
+# hash string like Java String::hashCode
+hash_string() {
+  str="${1:-}" h=0
+  while [ -n "$str" ]; do
+    char="${str%"${str#?}"}"
+    h=$(((h * 31 + $(LC_CTYPE=C printf %d "'$char")) % 4294967296))
+    str="${str#?}"
+  done
+  printf %x\\n $h
+}
+
+verbatim_defaults() {
+  cat <<'EOF'
+# distributionUrl
+# distributionSha256Sum
+EOF
+}
+
+verbatim_path() {
+  # distributionUrl
+  # distributionSha256Sum
+}
+
+classpath() {
+  [ -n "${MAVEN_PROJECTBASEDIR-}" ] || MAVEN_PROJECTBASEDIR="$(
+    cd -- "$(dirname -- "$0")" && pwd
+  )"
+  [ -n "${MVNW_CLASSPATH-}" ] || MVNW_CLASSPATH=""
+  if [ -z "${MVNW_VERBOSE-}" ]; then
+    MVNW_CLASSPATH="$MVNW_CLASSPATH:$MAVEN_PROJECTBASEDIR/.mvn/wrapper/maven-wrapper.jar"
+  fi
+  printf %s\\n "$MVNW_CLASSPATH"
+}
+
+# Execute the Java command.  If a non-zero return code is produced by Java,
+# the main wrapper script returns that code.
+run() {
+  if [ -z "${MVNW_VERBOSE-}" ]; then
+    "$JAVACMD" "$@"
+  else
+    "$JAVACMD" "$@" >/dev/null 2>&1
+  fi
+}
+
+main() {
+  # set MAVEN_HOME for Windows cmd/cygwin users
+  [ -n "${MAVEN_HOME-}" ] || MAVEN_HOME="$(cd -- "$(dirname -- "$0")" && pwd)/.mvn/wrapper"
+  if [ -z "${MVNW_REPOURL-}" ]; then
+    MVNW_REPOURL="https://repo.maven.apache.org/maven2"
+  fi
+
+  # sanity check
+  [ -n "${MAVEN_PROJECTBASEDIR-}" ] || MAVEN_PROJECTBASEDIR="$(cd -- "$(dirname -- "$0")" && pwd)"
+  [ -f "$MAVEN_PROJECTBASEDIR/.mvn/wrapper/maven-wrapper.properties" ] || {
+    echo "The maven-wrapper.properties file is missing" >&2
+    exit 1
+  }
+
+  # prepare distribution dir
+  if [ -z "${MAVEN_USER_HOME-}" ]; then
+    MAVEN_USER_HOME="${HOME-}"
+  fi
+  [ -n "${MAVEN_USER_HOME-}" ] || MAVEN_USER_HOME="$(pwd)"
+
+  MAVEN_WRAPPER_DIR="$MAVEN_USER_HOME/.m2/wrapper/dists"
+
+  # parse distributionUrl
+  distributionUrl=$(sed -n 's/^distributionUrl=//p' "$MAVEN_PROJECTBASEDIR/.mvn/wrapper/maven-wrapper.properties")
+  if [ -z "$distributionUrl" ]; then
+    echo "No distributionUrl found in maven-wrapper.properties" >&2
+    exit 1
+  fi
+
+  distribution_path="$MAVEN_WRAPPER_DIR/$(hash_string "$distributionUrl")/$(basename "$distributionUrl")"
+  distribution_dir="$(dirname "$distribution_path")"
+
+  # download maven if not present
+  if [ ! -d "$distribution_dir" ] || [ ! -f "$distribution_path" ]; then
+    echo "Downloading Apache Maven..." >&2
+    mkdir -p "$distribution_dir"
+    if command -v curl >/dev/null 2>&1; then
+      curl -fsSL -o "$distribution_path" "$distributionUrl" || {
+        echo "Failed to download Maven distribution" >&2
+        rm -f "$distribution_path"
+        exit 1
+      }
+    elif command -v wget >/dev/null 2>&1; then
+      wget -q -O "$distribution_path" "$distributionUrl" || {
+        echo "Failed to download Maven distribution" >&2
+        rm -f "$distribution_path"
+        exit 1
+      }
+    else
+      echo "Neither curl nor wget is available to download Maven" >&2
+      exit 1
+    fi
+  fi
+
+  # extract maven if not extracted
+  if [ ! -x "$distribution_dir/apache-maven-3.9.9/bin/mvn" ]; then
+    echo "Extracting Maven..." >&2
+    (cd "$distribution_dir" && jar xf "$distribution_path") 2>/dev/null || unzip -q -o "$distribution_path" -d "$distribution_dir"
+  fi
+
+  MAVEN_HOME="$distribution_dir/apache-maven-3.9.9"
+  export MAVEN_HOME
+  exec "$MAVEN_HOME/bin/mvn" "$@"
+}
+
+main "$@"
