@@ -27,4 +27,12 @@ public interface DeployLLMService {
                 """)
     String analyzeDeployFailure(@V("projectType") String projectType, @V("error") String error);
 
+
+
+
+    @UserMessage("""
+                你是一位资深 DevOps 工程师。请对 {{projectPath}} 目录下的项目进行打包
+                """)
+    String buildProject(@V("projectPath")String projectPath);
+
 }

@@ -89,7 +89,8 @@ public class DeployWorkflow {
                 .orElse(new DeployState());
         DeployState result = fn.apply(s);
         // 每步落库（业务状态跨进程持久化）
-        agentStateService.save(result);
+        // 同一 task 多次经过节点，须 upsert：有 id 则更新，无 id 则插入，避免主键冲突
+        agentStateService.saveOrUpdate(result);
         //checkpointer.save(result);
         Map<String, Object> update = new HashMap<>();
         update.put("state", result);

@@ -1,5 +1,6 @@
 package com.ai.langgraph.controller;
 
+import com.ai.langgraph.service.langchain.DeployLLMService;
 import com.ai.langgraph.service.langgraph.deploy.DeployState;
 import com.ai.langgraph.service.langgraph.deploy.DeployWorkflow;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -27,10 +28,11 @@ public class BuildDeployController {
 
 
     private final DeployWorkflow deployWorkflow;
+    private final DeployLLMService deployLLMService;
 
-
-    public BuildDeployController(DeployWorkflow deployWorkflow) {
+    public BuildDeployController(DeployWorkflow deployWorkflow, DeployLLMService deployLLMService) {
         this.deployWorkflow = deployWorkflow;
+        this.deployLLMService = deployLLMService;
     }
 
 
@@ -95,5 +97,13 @@ public class BuildDeployController {
         }
         System.out.println("===============================");
     }
+
+
+
+    @GetMapping("test")
+    public String test(){
+        return deployLLMService.buildProject("E:\\code\\Tools\\Mcp\\build-project");
+    }
+
 
 }

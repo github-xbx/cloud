@@ -11,18 +11,7 @@ public record DeployConfig(
         String serverUser,
         String serverPassword,   // 或私钥路径
         String serverKeyPath,    // 私钥路径（可选，优先于密码）
-        String remoteBaseDir,    // 服务器上的部署根目录，如 /opt/apps
-
-        // 数据库（checkpointer 持久化）
-        String dbType,           // mysql / postgresql
-        String dbUrl,
-        String dbUser,
-        String dbPassword,
-
-        // LLM（OpenAI 兼容）
-        String llmBaseUrl,       // 如 https://api.openai.com/v1
-        String llmApiKey,
-        String llmModel         // 如 gpt-4o-mini / deepseek-chat
+        String remoteBaseDir    // 服务器上的部署根目录，如 /opt/apps
 ) {
     public static DeployConfig fromEnv() {
         return new DeployConfig(
@@ -31,14 +20,7 @@ public record DeployConfig(
                 env("DEPLOY_SERVER_USER", "debian"),
                 env("DEPLOY_SERVER_PASSWORD", "debian"),
                 env("DEPLOY_SERVER_KEY", ""),
-                env("DEPLOY_REMOTE_DIR", "/home/debian/data/java"),
-                env("DEPLOY_DB_TYPE", "mysql"),
-                env("DEPLOY_DB_URL", ""),
-                env("DEPLOY_DB_USER", ""),
-                env("DEPLOY_DB_PASSWORD", ""),
-                env("LLM_BASE_URL", ""),
-                env("LLM_API_KEY", ""),
-                env("LLM_MODEL", "gpt-4o-mini")
+                env("DEPLOY_REMOTE_DIR", "/home/debian/data/java")
         );
     }
 
